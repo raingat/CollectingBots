@@ -2,22 +2,27 @@ using UnityEngine;
 using System.Collections.Generic;
 using System;
 
+[RequireComponent(typeof(StorageFoundResources))]
 public class Base : MonoBehaviour
 {
     [SerializeField] private GenericSpawner<Bot> _spawner;
 
-    [SerializeField] private Warehouse _warehouse;
-
-    [SerializeField] private Scanner _scanner;
+    [SerializeField] private BotRetreiver _botRetreiver;
 
     [SerializeField] private int _maxBotCount;
+
+    private StorageFoundResources _storageFoundResources;
 
     private int _currentCountBot;
 
     private Queue<Bot> _enableBot = new();
-    private Queue<Resource> _enableResource = new();
 
     public event Action<Resource> ResourceHandled;
+
+    private void Awake()
+    {
+        _storageFoundResources = GetComponent<StorageFoundResources>();
+    }
 
     private void Start()
     {
@@ -31,34 +36,38 @@ public class Base : MonoBehaviour
 
     private void OnEnable()
     {
-        _scanner.ResourceFound += AddResourceToQueue;
+        _botRetreiver.BotCome += HandleDelivery;
     }
 
     private void OnDisable()
     {
-        _scanner.ResourceFound -= AddResourceToQueue;
+        _botRetreiver.BotCome -= HandleDelivery;
     }
 
     private void Work()
     {
-        if (_enableResource.Count != 0 && _enableBot.Count != 0)
-        {
-            Bot bot = _enableBot.Dequeue();
-            Resource resource = _enableResource.Dequeue();
+        if (_enableBot.Count == 0)
+            return;
 
-            bot.ResourceDelivered += HandleDelivery;
+        Resource resource = _storageFoundResources.GetResource();
 
-            bot.CollectResource(resource);
-        }
+        if (resource == null)
+            return;
+
+        Bot bot = _enableBot.Dequeue();
+
+        bot.CollectResource(resource);
     }
 
-    private void HandleDelivery(Bot bot, Resource resource)
+    private void HandleDelivery(Bot bot)
     {
-        bot.ResourceDelivered -= HandleDelivery;
+        Resource resource = bot.GiveAwayResource();
 
         _enableBot.Enqueue(bot);
 
         ResourceHandled?.Invoke(resource);
+
+        resource.Collect();
     }
 
     private void CreateBot(int count)
@@ -69,17 +78,12 @@ public class Base : MonoBehaviour
             {
                 Bot bot = _spawner.Spawn();
 
-                bot.SetWarehouse(_warehouse.transform);
+                bot.SetCollectionPoint(_botRetreiver.transform);
 
                 _enableBot.Enqueue(bot);
 
                 _currentCountBot++;
             }
         }
-    }
-
-    private void AddResourceToQueue(Resource resource)
-    {
-        _enableResource.Enqueue(resource);
     }
 }

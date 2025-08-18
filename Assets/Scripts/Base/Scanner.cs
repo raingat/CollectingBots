@@ -28,12 +28,7 @@ public class Scanner : MonoBehaviour
         {
             if (collider.TryGetComponent(out Resource resource))
             {
-                if (resource.IsFound == false)
-                {
-                    resource.Find();
-
-                    ResourceFound?.Invoke(resource);
-                }
+                ResourceFound?.Invoke(resource);
             }
         }
     }

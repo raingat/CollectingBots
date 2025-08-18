@@ -5,7 +5,7 @@ public abstract class GenericPool<T> : MonoBehaviour where T : MonoBehaviour
 {
     [SerializeField] private T _prefab;
 
-    private Queue<T> _pool = new Queue<T>();
+    private Queue<T> _pool = new();
 
     public T Get()
     {
