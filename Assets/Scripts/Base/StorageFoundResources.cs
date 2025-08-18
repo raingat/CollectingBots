@@ -45,20 +45,14 @@ public class StorageFoundResources : MonoBehaviour
         }
     }
 
+    public void RemoveResource(Resource resource)
+    {
+        _resources.Remove(resource);
+    }
+
     private void AddResourceInQueue(Resource resource)
     {
         if (_resources.Contains(resource) == false && _findResources.Contains(resource) == false)
-        {
             _findResources.Enqueue(resource);
-
-            resource.Collected += RemoveResource;
-        }
-    }
-
-    private void RemoveResource(Resource resource)
-    {
-        resource.Collected -= RemoveResource;
-
-        _resources.Remove(resource);
     }
 }

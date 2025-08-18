@@ -1,6 +1,5 @@
 using UnityEngine;
 using System.Collections.Generic;
-using System;
 
 [RequireComponent(typeof(StorageFoundResources))]
 public class Base : MonoBehaviour
@@ -9,7 +8,9 @@ public class Base : MonoBehaviour
 
     [SerializeField] private BotRetreiver _botRetreiver;
 
-    [SerializeField] private int _maxBotCount;
+    [SerializeField] private int _startBotCount;
+
+    private Warehouse _warehouse;
 
     private StorageFoundResources _storageFoundResources;
 
@@ -17,16 +18,15 @@ public class Base : MonoBehaviour
 
     private Queue<Bot> _enableBot = new();
 
-    public event Action<Resource> ResourceHandled;
-
     private void Awake()
     {
+        _warehouse = GetComponent<Warehouse>();
         _storageFoundResources = GetComponent<StorageFoundResources>();
     }
 
     private void Start()
     {
-        CreateBot(_maxBotCount);
+        CreateBot(_startBotCount);
     }
 
     private void Update()
@@ -65,7 +65,9 @@ public class Base : MonoBehaviour
 
         _enableBot.Enqueue(bot);
 
-        ResourceHandled?.Invoke(resource);
+        _warehouse.AddResource(resource);
+
+        _storageFoundResources.RemoveResource(resource);
 
         resource.Collect();
     }
@@ -74,7 +76,7 @@ public class Base : MonoBehaviour
     {
         for (int i = 0; i < count; i++)
         {
-            if (_currentCountBot < _maxBotCount)
+            if (_currentCountBot < _startBotCount)
             {
                 Bot bot = _spawner.Spawn();
 

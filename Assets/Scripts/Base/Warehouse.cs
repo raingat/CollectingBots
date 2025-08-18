@@ -9,16 +9,6 @@ public class Warehouse : MonoBehaviour
 
     private int _currentResourceCount;
 
-    private void OnEnable()
-    {
-        _base.ResourceHandled += AddResource;
-    }
-
-    private void OnDisable()
-    {
-        _base.ResourceHandled -= AddResource;
-    }
-
     public void AddResource(Resource resource)
     {
         _currentResourceCount++;
